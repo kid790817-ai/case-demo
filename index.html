@@ -1,0 +1,1605 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kid790817-ai.github.io/case-demo/">
+<meta property="og:title" content="現場採證實錄｜3 個真實現場，你敢不敢自己翻？">
+<meta property="og:description" content="完全零提示、真實實拍現場。副駕的秘密／獨自出差的飯店房／深夜書房神反轉——你幾秒能抓出全部 5 個破綻？">
+<meta property="og:image" content="https://kid790817-ai.github.io/case-demo/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>現場採證實錄｜三關真實照片互動搜查</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #090A0F; --panel: #13161E; --panel2: #1A1E29;
+    --line: rgba(255,255,255,0.1); --text: #F3F4F6; --muted: #9CA3AF;
+    --red: #EF4444; --yellow: #FACC15; --green: #4ADE80;
+  }
+  html, body {
+    height: 100%; background: #040507; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+    overflow: hidden;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  /* 桌面置中手機外框；真手機自動滿版 */
+  .stage-wrap {
+    height: 100%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 20%, #191D28, #040507 70%);
+    padding: 14px;
+  }
+  .phone-shell {
+    width: 390px; height: min(820px, calc(100vh - 28px));
+    background: var(--bg); border-radius: 36px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 32px 90px rgba(0,0,0,0.8), 0 0 0 8px #0D0F15;
+    display: flex; flex-direction: column; position: relative;
+  }
+  @media (max-width: 480px) {
+    .stage-wrap { padding: 0; background: var(--bg); }
+    .phone-shell { width: 100%; height: 100%; border-radius: 0; border: none; box-shadow: none; }
+  }
+
+  /* 頂部共用列 */
+  .app-bar {
+    height: 50px; flex-shrink: 0; padding: 0 14px;
+    background: rgba(13,15,21,0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; z-index: 20;
+  }
+  .app-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; letter-spacing: 0.04em; }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+  .bar-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    background: rgba(255,255,255,0.07); border: 1px solid var(--line); color: var(--text);
+    font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* 主內容捲動區 */
+  .screens { flex: 1; position: relative; overflow: hidden; }
+  .screen { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; }
+  .screen.active { display: block; }
+  .screen.flex-screen.active { display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ===== 大廳 ===== */
+  .lobby { padding: 16px 16px 32px; }
+  .lobby-hero {
+    background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(19,22,30,0.95) 60%);
+    border: 1px solid rgba(239,68,68,0.28); border-radius: 18px; padding: 16px; margin-bottom: 16px;
+  }
+  .lobby-kicker { font-size: 11px; color: #FCA5A5; letter-spacing: 0.12em; font-weight: 700; }
+  .lobby-title { font-size: 22px; font-weight: 900; margin-top: 4px; line-height: 1.25; }
+  .lobby-sub { font-size: 13px; color: #CBD5E1; margin-top: 6px; line-height: 1.5; }
+  .progress-pill {
+    margin-top: 12px; display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(0,0,0,0.38); border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 10px; font-size: 11px; color: var(--yellow); font-weight: 700;
+  }
+  .case-list { display: flex; flex-direction: column; gap: 12px; }
+  .case-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    overflow: hidden; cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+    text-align: left; width: 100%; color: inherit;
+  }
+  .case-card:active { transform: scale(0.985); border-color: rgba(239,68,68,0.5); }
+  .case-thumb { position: relative; height: 116px; overflow: hidden; background: #000; }
+  .case-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .case-thumb::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.75));
+  }
+  .case-tag {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    background: rgba(9,10,15,0.82); border: 1px solid rgba(255,255,255,0.18);
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; color: #FDE047;
+  }
+  .case-status {
+    position: absolute; top: 10px; right: 10px; z-index: 2;
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    background: rgba(239,68,68,0.88); color: #FFF;
+  }
+  .case-status.cleared { background: rgba(22,163,74,0.92); }
+  .case-twist-badge {
+    position: absolute; bottom: 8px; left: 10px; z-index: 2;
+    background: rgba(245,158,11,0.22); border: 1px solid rgba(250,204,21,0.45);
+    color: #FDE047; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  }
+  .case-body { padding: 12px 14px 14px; }
+  .case-name { font-size: 16px; font-weight: 900; color: #FFF; }
+  .case-desc { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  .case-foot { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #D1D5DB; }
+  .case-go { color: #FCA5A5; font-weight: 800; }
+
+  /* ===== 簡報頁 ===== */
+  .intro { padding: 16px 16px 28px; }
+  .intro-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .intro-img { height: 170px; position: relative; background: #000; }
+  .intro-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .intro-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(19,22,30,0.98) 100%); }
+  .intro-badge { position: absolute; bottom: 10px; left: 14px; z-index: 2; font-size: 11px; font-weight: 800; color: var(--yellow); letter-spacing: 0.08em; }
+  .intro-inner { padding: 14px 16px 18px; }
+  .intro-h1 { font-size: 21px; font-weight: 900; }
+  .intro-story { margin-top: 10px; font-size: 13.5px; color: #D1D5DB; line-height: 1.65; }
+  .premise-box {
+    margin-top: 14px; background: rgba(250,204,21,0.08); border: 1px solid rgba(250,204,21,0.3);
+    border-radius: 12px; padding: 11px 13px; font-size: 12.5px; color: #FEF08A; line-height: 1.55;
+  }
+  .rules-box {
+    margin-top: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 13px; font-size: 12px; color: #CBD5E1; line-height: 1.6;
+  }
+  .btn-primary {
+    margin-top: 16px; width: 100%; border: none; border-radius: 14px; padding: 14px;
+    background: linear-gradient(135deg, #EF4444, #DC2626); color: #FFF;
+    font-size: 15px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(239,68,68,0.35);
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-ghost {
+    margin-top: 10px; width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 11px;
+    background: transparent; color: #D1D5DB; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  /* ===== 搜查主畫面 ===== */
+  .play-hud {
+    padding: 8px 12px; background: #10131A; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  }
+  .hud-timer {
+    display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 15px; color: #FFF;
+    background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 8px;
+  }
+  .hud-timer.danger { background: rgba(239,68,68,0.22); color: #FCA5A5; animation: pulse 0.7s infinite; }
+  .hud-tension { flex: 1; font-size: 11.5px; color: #FDE047; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud-count { font-size: 13px; font-weight: 900; color: var(--green); }
+
+  .scene-stage {
+    flex: 1; position: relative; overflow: hidden; display: flex; background: #000;
+  }
+  .scene-viewport {
+    flex: 1; position: relative; overflow-x: auto; overflow-y: hidden;
+    background: #000; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .scene-viewport::-webkit-scrollbar { display: none; }
+  .scene-canvas { position: relative; height: 100%; aspect-ratio: 16 / 9; min-width: 100%; }
+  .scene-canvas img.bg-photo { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; user-select: none; }
+
+  .hotspot {
+    position: absolute; background: transparent; border: none; cursor: pointer; z-index: 5;
+  }
+  /* 抓到後的永久紅框 */
+  .pinned-box {
+    position: absolute; border: 1.5px solid rgba(239,68,68,0.92); border-radius: 8px;
+    background: rgba(239,68,68,0.12); pointer-events: none; z-index: 8;
+    box-shadow: 0 0 12px rgba(239,68,68,0.4);
+  }
+  .pinned-tag {
+    position: absolute; top: -11px; left: 4px; background: #EF4444; color: #FFF;
+    font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 4px; white-space: nowrap;
+  }
+  .tap-ripple {
+    position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px;
+    border-radius: 50%; border: 2px solid rgba(255,255,255,0.75); pointer-events: none; z-index: 15;
+    animation: rippleOut 0.45s ease-out forwards;
+  }
+  @keyframes rippleOut { from{transform:scale(0.3);opacity:1} to{transform:scale(1.6);opacity:0} }
+
+  .pan-controls {
+    position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 12;
+    display: flex; align-items: center; justify-content: space-between; pointer-events: none;
+  }
+  .pan-btn {
+    pointer-events: auto; background: rgba(9,10,15,0.74); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.22); color: #FFF; font-size: 12px; font-weight: 800;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .pan-hint {
+    background: rgba(9,10,15,0.72); border: 1px solid rgba(255,255,255,0.16);
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; color: #E5E7EB;
+  }
+
+  .scene-toast {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 16;
+    background: rgba(9,10,15,0.88); border: 1px solid rgba(255,255,255,0.18);
+    color: #F3F4F6; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 999px;
+    white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .scene-toast.show { opacity: 1; }
+
+  /* 底部證物條 */
+  .evidence-dock {
+    background: #10131A; border-top: 1px solid var(--line); padding: 10px 12px 12px; flex-shrink: 0;
+  }
+  .dock-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .ev-slot {
+    background: #181C26; border: 1px solid rgba(255,255,255,0.09); border-radius: 10px;
+    padding: 6px 4px; text-align: center; cursor: default; min-height: 48px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ev-slot.found {
+    background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.55); cursor: pointer;
+  }
+  .ev-slot .n { font-size: 11px; font-weight: 900; color: #6B7280; }
+  .ev-slot.found .n { color: #FCA5A5; }
+  .ev-slot .lbl { font-size: 10.5px; font-weight: 700; color: #6B7280; margin-top: 2px; line-height: 1.15; }
+  .ev-slot.found .lbl { color: #FFF; }
+  .dock-actions { margin-top: 8px; display: flex; gap: 8px; }
+  .btn-confront {
+    flex: 1; border: none; border-radius: 10px; padding: 10px;
+    background: #1F2430; color: #9CA3AF; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-confront.ready { background: linear-gradient(135deg, #EF4444, #B91C1C); color: #FFF; border-color: transparent; }
+  .btn-confront.early { background: rgba(245,158,11,0.16); color: #FDE047; border-color: rgba(250,204,21,0.38); }
+
+  /* ===== 局部放大特寫抽屜 (Bottom Sheet) ===== */
+  .sheet-backdrop {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(4px);
+    z-index: 40; display: none; align-items: flex-end; justify-content: center;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-height: 90%; background: #13161F; border-radius: 22px 22px 0 0;
+    border-top: 1px solid rgba(255,255,255,0.16); padding: 12px 14px 18px;
+    display: flex; flex-direction: column; overflow-y: auto;
+    animation: slideUp 0.22s ease-out;
+  }
+  @keyframes slideUp { from{transform:translateY(36px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sheet-title { font-size: 15px; font-weight: 900; color: #FFF; }
+  .sheet-close {
+    background: rgba(255,255,255,0.1); border: none; color: #FFF; width: 30px; height: 30px;
+    border-radius: 50%; font-size: 15px; cursor: pointer; font-weight: 700;
+  }
+  .closeup-stage {
+    position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px;
+    overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,0.14);
+    user-select: none; touch-action: none;
+  }
+  .closeup-stage img.cu-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cu-hit { position: absolute; background: transparent; border: none; cursor: pointer; z-index: 6; }
+  .cu-hit.revealed { border: 2px solid #4ADE80; border-radius: 10px; background: rgba(74,222,128,0.16); box-shadow: 0 0 18px rgba(74,222,128,0.45); }
+
+  /* 動手互動遮罩層 */
+  .interact-cover {
+    position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+    transition: transform 0.38s cubic-bezier(.22,1,.36,1), opacity 0.35s ease;
+  }
+  .cover-visor {
+    background: linear-gradient(180deg, #27292E, #181A1F);
+    border-right: 4px solid #3F4450;
+  }
+  .cover-curtain {
+    background: repeating-linear-gradient(90deg, #24272F 0px, #24272F 18px, #191B22 18px, #191B22 36px);
+  }
+  .cover-frosted {
+    background: linear-gradient(135deg, rgba(226,232,240,0.88), rgba(148,163,184,0.82));
+    backdrop-filter: blur(18px); color: #111827;
+  }
+  .cover-wood {
+    background: linear-gradient(180deg, #3A2518, #24160E);
+    border-top: 3px solid #523624;
+  }
+  .cover-metal {
+    background: radial-gradient(circle at 35% 30%, #64748B, #334155 60%, #1E293B);
+  }
+  .cover-duvet {
+    background: linear-gradient(135deg, #F1F5F9, #CBD5E1); color: #1E293B;
+  }
+  .cover-dark {
+    background: rgba(4,6,10,0.92);
+  }
+  .cover-pill {
+    background: rgba(0,0,0,0.72); color: #FDE047; border: 1px solid rgba(250,204,21,0.45);
+    padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .cover-sub { font-size: 11.5px; color: rgba(255,255,255,0.75); }
+  .cover-frosted .cover-sub, .cover-duvet .cover-sub { color: #334155; font-weight: 700; }
+
+  /* 清晰繁中彈出文件層（發票／誓詞／訂房單／筆電備註／LINE 對話／刻字） */
+  .doc-overlay {
+    position: absolute; inset: 0; z-index: 18; background: rgba(9,10,15,0.95);
+    padding: 12px; display: none; flex-direction: column; justify-content: center; overflow-y: auto;
+  }
+  .doc-overlay.open { display: flex; }
+
+  .paper-doc {
+    background: #FAFAF8; color: #18181B; border-radius: 10px; padding: 14px 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.5); font-size: 12.5px; line-height: 1.55;
+    cursor: pointer; border: 1px solid #D4D4D8;
+  }
+  .paper-doc h4 { font-size: 14px; font-weight: 900; border-bottom: 1.5px dashed #A1A1AA; padding-bottom: 6px; margin-bottom: 8px; }
+  .paper-doc .hl-box {
+    margin-top: 8px; background: #FEF08A; border: 1.5px solid #CA8A04; padding: 7px 10px;
+    border-radius: 6px; font-weight: 800; color: #713F12;
+  }
+  .line-ui {
+    background: #7494C0; border-radius: 12px; overflow: hidden; color: #111827;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.55); cursor: pointer;
+  }
+  .line-bar { background: #1E293B; color: #FFF; padding: 9px 12px; font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; }
+  .line-body { padding: 10px; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+  .msg-l { align-self: flex-start; background: #FFF; padding: 7px 10px; border-radius: 12px; max-width: 86%; line-height: 1.45; }
+  .msg-r { align-self: flex-end; background: #8CE062; padding: 7px 10px; border-radius: 12px; max-width: 82%; line-height: 1.45; }
+  .web-ui {
+    background: #11131A; border: 1px solid #334155; border-radius: 12px; padding: 14px;
+    color: #F3F4F6; cursor: pointer; font-size: 12.5px; line-height: 1.55;
+  }
+  .web-ui .memo {
+    margin-top: 8px; background: rgba(250,204,21,0.12); border: 1px solid rgba(250,204,21,0.45);
+    padding: 9px 11px; border-radius: 8px; color: #FEF08A; font-weight: 700;
+  }
+
+  .sheet-fb {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.5;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: #CBD5E1;
+  }
+  .sheet-fb.hit { background: rgba(74,222,128,0.12); border-color: rgba(74,222,128,0.45); color: #DCFCE7; }
+  .sheet-fb.miss { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.4); color: #FECACA; }
+
+  /* ===== 抉擇頁 ===== */
+  .decision { padding: 16px 16px 28px; }
+  .dec-box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .dec-h { font-size: 19px; font-weight: 900; }
+  .dec-p { margin-top: 6px; font-size: 13px; color: #CBD5E1; line-height: 1.55; }
+  .choice-list { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    text-align: left; width: 100%; background: var(--panel2); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px; padding: 13px 14px; color: #FFF; cursor: pointer;
+  }
+  .choice-btn:active { border-color: var(--red); transform: scale(0.99); }
+  .choice-btn .ct { font-size: 14.5px; font-weight: 900; }
+  .choice-btn .cd { font-size: 12px; color: #9CA3AF; margin-top: 4px; line-height: 1.45; }
+
+  /* ===== 結案頁 ===== */
+  .result { padding: 14px 14px 32px; }
+  .res-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+  .res-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 6px; margin-bottom: 8px; }
+  .res-tag.good { background: rgba(74,222,128,0.16); color: #86EFAC; border: 1px solid rgba(74,222,128,0.35); }
+  .res-tag.bad { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.35); }
+  .res-tag.twist { background: rgba(250,204,21,0.16); color: #FDE047; border: 1px solid rgba(250,204,21,0.38); }
+  .res-h { font-size: 20px; font-weight: 900; line-height: 1.3; }
+  .res-story { margin-top: 8px; font-size: 13px; color: #D1D5DB; line-height: 1.6; }
+  .res-brand-note {
+    margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(250,204,21,0.07); border-left: 3px solid var(--yellow);
+    font-size: 12px; color: #FEF08A; line-height: 1.55;
+  }
+  .poster-preview-wrap {
+    margin-top: 12px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.16);
+    background: #000;
+  }
+  .poster-preview-wrap img { width: 100%; height: auto; display: block; }
+  .res-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .btn-sub {
+    border: 1px solid rgba(255,255,255,0.16); background: var(--panel2); color: #FFF;
+    border-radius: 12px; padding: 11px 8px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .btn-save {
+    border: none; background: linear-gradient(135deg, #FACC15, #EAB308); color: #090A0F;
+    border-radius: 12px; padding: 11px 8px; font-size: 12.5px; font-weight: 900; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="stage-wrap">
+  <div class="phone-shell">
+    <div class="app-bar">
+      <div class="app-brand"><span class="rec-dot"></span><span id="bar-title">現場採證實錄</span></div>
+      <div class="bar-actions">
+        <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊 音效</button>
+        <button class="icon-btn" id="btn-home" onclick="goLobby()" style="display:none;">大廳</button>
+      </div>
+    </div>
+
+    <div class="screens">
+      <!-- 0. 三關大廳 -->
+      <section id="screen-lobby" class="screen active lobby">
+        <div class="lobby-hero">
+          <div class="lobby-kicker mono">REAL PHOTO INVESTIGATION // 零提示實拍</div>
+          <div class="lobby-title">三個現場，你自己翻出真相</div>
+          <div class="lobby-sub">沒有發光提示、沒有標準答案按鈕。左右滑動環視真實現場照，親手拉開、掀開、放大抓出 5 個關鍵線索。</div>
+          <div class="progress-pill" id="lobby-progress">● 已結案 0 / 3 關</div>
+        </div>
+        <div class="case-list" id="case-list"></div>
+      </section>
+
+      <!-- 1. 任務簡報 -->
+      <section id="screen-intro" class="screen intro">
+        <div class="intro-card">
+          <div class="intro-img">
+            <img id="intro-photo" src="">
+            <div class="intro-badge mono" id="intro-badge"></div>
+          </div>
+          <div class="intro-inner">
+            <h1 class="intro-h1" id="intro-title"></h1>
+            <p class="intro-story" id="intro-story"></p>
+            <div class="premise-box" id="intro-premise"></div>
+            <div class="rules-box">
+              • <strong>完全零提示</strong>：畫面不會幫你框出答案，點任何懷疑的地方就會放大查看。<br>
+              • <strong>親手動手翻</strong>：滑開遮陽板、拉開窗簾、推開浴室門、攤平紙條、解鎖手機。<br>
+              • <strong>90 秒限時</strong>：抓完 5 個線索即可結案並生成無雷限動分享圖卡。
+            </div>
+            <button class="btn-primary" onclick="startCase()">進入現場開始搜查 →</button>
+            <button class="btn-ghost" onclick="goLobby()">回三關大廳</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 現場搜查 -->
+      <section id="screen-play" class="screen flex-screen">
+        <div class="play-hud">
+          <div class="hud-timer mono" id="hud-timer">01:30</div>
+          <div class="hud-tension" id="hud-tension">左右滑動檢查現場</div>
+          <div class="hud-count mono" id="hud-count">0 / 5</div>
+        </div>
+        <div class="scene-stage">
+          <div class="scene-toast" id="scene-toast"></div>
+          <div class="scene-viewport" id="scene-viewport">
+            <div class="scene-canvas" id="scene-canvas" onclick="onSceneBlankClick(event)">
+              <img class="bg-photo" id="scene-photo" src="">
+              <div id="hotspots-layer"></div>
+              <div id="pinned-layer"></div>
+            </div>
+          </div>
+          <div class="pan-controls">
+            <button class="pan-btn" onclick="panScene(-1)">◀ 往左看</button>
+            <div class="pan-hint">👆 手指左右滑動環視</div>
+            <button class="pan-btn" onclick="panScene(1)">往右看 ▶</button>
+          </div>
+        </div>
+        <div class="evidence-dock">
+          <div class="dock-row" id="dock-row"></div>
+          <div class="dock-actions">
+            <button class="btn-confront" id="btn-confront" onclick="handleConfrontClick()">尚未收集完整線索（0 / 5）</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 結案抉擇 -->
+      <section id="screen-decision" class="screen decision">
+        <div class="dec-box">
+          <div class="dec-h" id="dec-title"></div>
+          <p class="dec-p" id="dec-desc"></p>
+          <div class="choice-list" id="choice-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. 結案與版本 A 精簡分享圖卡 -->
+      <section id="screen-result" class="screen result">
+        <div class="res-card">
+          <span class="res-tag" id="res-tag"></span>
+          <h2 class="res-h" id="res-title"></h2>
+          <p class="res-story" id="res-story"></p>
+          <div class="res-brand-note" id="res-brand-note"></div>
+        </div>
+        <div class="res-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="font-size:14px;">9:16 無雷吃瓜分享圖卡（已定案版）</strong>
+            <span class="mono" style="font-size:11px;color:#9CA3AF;">1080 × 1920</span>
+          </div>
+          <p style="font-size:12px;color:#9CA3AF;">自動去除劇透與廣告字，底部預留 IG 限動連結貼紙位。</p>
+          <div class="poster-preview-wrap">
+            <img id="poster-img" alt="分享圖卡預覽">
+          </div>
+          <div class="res-btns">
+            <button class="btn-save" onclick="downloadPoster()">⬇ 下載 9:16 圖卡</button>
+            <button class="btn-sub" onclick="copyShareText()">📋 複製限動文案</button>
+          </div>
+          <button class="btn-primary" id="btn-next-case" style="margin-top:10px;" onclick="goNextCase()">挑戰下一關 →</button>
+          <button class="btn-ghost" onclick="goLobby()">回三關大廳</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 局部放大特寫 Bottom Sheet -->
+    <div class="sheet-backdrop" id="sheet-backdrop" onclick="if(event.target===this)closeSheet()">
+      <div class="sheet">
+        <div class="sheet-head">
+          <div class="sheet-title" id="sheet-title">現場放大</div>
+          <button class="sheet-close" onclick="closeSheet()">✕</button>
+        </div>
+        <div class="closeup-stage" id="closeup-stage" onclick="onCloseupMiss(event)">
+          <img class="cu-photo" id="cu-photo" src="">
+          <div id="cu-hits"></div>
+          <div id="cu-interact"></div>
+          <div class="doc-overlay" id="doc-overlay"></div>
+        </div>
+        <div class="sheet-fb" id="sheet-fb">仔細看照片，點出你覺得不對勁的地方。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const IMGS = {"c1_main": "assets/c1_main.jpg", "c1_mirror": "assets/c1_mirror.jpg", "c1_seat": "assets/c1_seat.jpg", "c1_cupholder": "assets/c1_cupholder.jpg", "c1_glovebox": "assets/c1_glovebox.jpg", "c1_dashcam": "assets/c1_dashcam.jpg", "c1_wheel": "assets/c1_wheel.jpg", "c1_screen": "assets/c1_screen.jpg", "c2_main": "assets/c2_main.jpg", "c2_window": "assets/c2_window.jpg", "c2_bathroom": "assets/c2_bathroom.jpg", "c2_drawer": "assets/c2_drawer.jpg", "c2_trash": "assets/c2_trash.jpg", "c2_bed": "assets/c2_bed.jpg", "c3_main": "assets/c3_main.jpg", "c3_drawer": "assets/c3_drawer.jpg", "c3_laptop": "assets/c3_laptop.jpg", "c3_trash": "assets/c3_trash.jpg", "c3_envelope": "assets/c3_envelope.jpg", "c3_phone": "assets/c3_phone.jpg"};
+
+const CASES = {
+  case01: {
+    id: 'case01',
+    code: 'CASE 01',
+    title: '副駕的秘密',
+    subtitle: '他說昨晚「只是順路送同事」',
+    lobbyDesc: '凌晨兩點地下室 B2，趁他回樓上拿東西的 90 秒，上車翻出副駕藏不住的 5 個破綻。',
+    mainImg: IMGS.c1_main,
+    timePlace: '02:14 AM · B2',
+    story: '凌晨 02:14，老公剛停好車就說忘記拿門禁卡衝回樓上。他整晚堅稱「只是聚餐完順路送男同事回家」，你趁他離開這 90 秒坐進車裡，憑直覺檢查這台車。',
+    premise: '前提：你是短髮、身高 158cm，這兩週都搭捷運，完全沒坐過這台車。',
+    tensionStages: [
+      [70, '電梯上樓了，先冷靜環視車內'],
+      [45, '手機震動：他在群組回訊息了'],
+      [25, '⚠️ 電梯開始往 B2 下降…'],
+      [10, '🚨 腳步聲靠近地下室車道！']
+    ],
+    isTwist: false,
+    poster: {
+      leadPlain: '他說昨晚',
+      leadQuote: '「只是順路送同事」',
+      mainPrefix: '我在這台車抓到',
+      mainHl: '5 個破綻',
+      mainSuffix: '',
+      failHl: '破綻還沒翻完就翻車',
+      footerTitle: '想知道第 2 個有多扯，自己上車翻',
+      footerSub: 'CASE 01 · 副駕的秘密 · uicco.org',
+      reactions: [
+        { w: 118, text: '一上車就覺得不對勁', tone: 'normal' },
+        { w: 94,  text: '這個真的最噁', tone: 'hot' },
+        { w: 82,  text: '9 成的人沒翻根本看不到', tone: 'normal' },
+        { w: 110, text: '買這個還敢留著？？', tone: 'normal' },
+        { w: 96,  text: '看到這裡直接分手了', tone: 'gold' }
+      ]
+    },
+    spots: {
+      mirror: {
+        name: '副駕遮陽板', shortLabel: '補妝鏡',
+        rect: { l: 55, t: 3, w: 28, h: 17 },
+        closeupImg: IMGS.c1_mirror,
+        interact: { type: 'slide-right', cls: 'cover-visor', label: '👉 按住往右滑開遮陽板鏡蓋', sub: '或輕點兩下推開' },
+        hits: [{ l: 24, t: 24, w: 52, h: 48 }],
+        foundText: '補妝鏡殘留亮粉與口紅印！你兩週沒搭這台車，男同事會補妝嗎？'
+      },
+      dashcam: {
+        name: '後視鏡行車紀錄器', shortLabel: '拔掉電源',
+        rect: { l: 42, t: 16, w: 16, h: 14 },
+        closeupImg: IMGS.c1_dashcam,
+        interact: { type: 'tap-open', cls: 'cover-dark', label: '🔦 點擊打開手機手電筒照亮', sub: '後視鏡下方太暗看不清楚' },
+        hits: [{ l: 30, t: 35, w: 46, h: 52 }],
+        foundText: '行車紀錄器電源線被故意拔鬆懸空！昨晚整段車程完全沒錄影。'
+      },
+      cupholder: {
+        name: '中央杯架', shortLabel: '摩鐵發票',
+        rect: { l: 45, t: 62, w: 15, h: 26 },
+        closeupImg: IMGS.c1_cupholder,
+        interact: { type: 'none' },
+        hits: [{ l: 18, t: 22, w: 66, h: 58 }],
+        docTrigger: {
+          hint: '杯架裡有揉皺白紙與酒紅髮圈——點紙團攤平看清楚，或直接指認破綻。',
+          html: `<div class="paper-doc" onclick="confirmDocHit()">
+            <h4>電子發票證明聯（已攤平）</h4>
+            <div>賣方：星悅精品汽車旅館</div>
+            <div>日期：昨晚 22:47 · 房型：商務休憩 3H</div>
+            <div>金額：NT$ 1,680（信用卡末四碼 4921）</div>
+            <div class="hl-box">👆 點擊確認收錄：昨晚 22:47 摩鐵刷卡發票＋旁邊酒紅珍珠髮圈！</div>
+          </div>`
+        },
+        foundText: '杯架塞著昨晚 22:47 精品汽車旅館發票，旁邊還卡著一條你不曾買過的酒紅珍珠髮圈！'
+      },
+      glovebox: {
+        name: '副駕手套箱', shortLabel: '專櫃禮盒',
+        rect: { l: 64, t: 48, w: 22, h: 22 },
+        closeupImg: IMGS.c1_glovebox,
+        interact: { type: 'tap-open', cls: 'cover-wood', label: '✋ 點擊拉開副駕手套箱', sub: '裡面似乎塞了什麼東西' },
+        hits: [{ l: 25, t: 26, w: 54, h: 52 }],
+        foundText: '手套箱深處藏著全新粉紅緞帶精品專櫃禮盒，顯然不是買給男同事的。'
+      },
+      seat: {
+        name: '副駕駛座', shortLabel: '椅背後躺',
+        rect: { l: 68, t: 54, w: 31, h: 45, z: 4 },
+        closeupImg: IMGS.c1_seat,
+        interact: { type: 'tap-open', cls: 'cover-dark', label: '🚪 點擊推開副駕車門看側面角度', sub: '正面看不準，站到車門旁比對椅背' },
+        hits: [{ l: 22, t: 20, w: 58, h: 62 }],
+        foundText: '副駕座椅大幅後退且椅背斜躺！對比你 158cm 習慣的直立坐姿，昨晚坐這的人腿長得多。'
+      }
+    },
+    normals: [
+      { name: '方向盤', rect: { l: 19, t: 37, w: 21, h: 28 }, img: IMGS.c1_wheel, msg: '方向盤與儀表板看起來很正常，沒找到可疑處。' },
+      { name: '中控螢幕', rect: { l: 43, t: 39, w: 17, h: 17 }, img: IMGS.c1_screen, msg: '導航紀錄已經被清空了，螢幕上看不出端倪。' }
+    ],
+    decision: {
+      title: '5 個破綻全抓齊了，你打算怎麼做？',
+      desc: '電梯已經停在 B2，他隨時會走進停車場。你手上有 5 項實拍線索：',
+      choices: [
+        { id: 'calm', title: '📸 原位復原、先拍照留存證據，冷靜評估後續', desc: '不動聲色離開車內，避免打草驚蛇或誤觸違法紅線。' },
+        { id: 'clash', title: '🔥 立刻堵在車門前當面攤牌大吵', desc: '氣到忍無可忍，直接拿發票與髮圈甩他臉上。' },
+        { id: 'tracker', title: '📡 衝動想偷裝 GPS 定位器跟拍到底', desc: '自己買網路定位器塞進底盤，24 小時監控他。' }
+      ]
+    },
+    outcomes: {
+      calm: {
+        tag: 'good', tagText: 'S 級冷靜搜證結局',
+        title: '高段位封鎖退路：不打草驚蛇才是贏家',
+        story: '你迅速把發票與物品復原、只留清晰照片與時間戳。對方以為自己瞞天過海，反而在接下來兩週露出更多合法可採的證據鏈。',
+        brand: '現場提醒：民事侵害配偶權重在「合法取得＋時間地點完整」。先留存客觀證據再諮詢專業評估，勝率遠高於情緒當場攤牌。'
+      },
+      clash: {
+        tag: 'bad', tagText: '證據全毀結局',
+        title: '當場吵架一時爽，隔天紀錄全刪光',
+        story: '你在地下室直接攤牌，他先裝傻推給「同事女朋友借放」，當晚就把刷卡紀錄、雲端定位與聊天備份全部清乾淨，後續反而舉證困難。',
+        brand: '實務上 7 成翻盤失敗，都是「只有零碎線索就先攤牌」，讓對方立刻進入滅證模式。'
+      },
+      tracker: {
+        tag: 'bad', tagText: '誤觸刑責紅線',
+        title: '抓外遇抓到自己先吃上妨害秘密官司',
+        story: '私自偷裝 GPS 追蹤器或偷錄非公開對話，在台灣實務上極易觸犯《刑法》第 315-1 條妨害秘密罪，不只證據可能被排除，還會被對方反告。',
+        brand: '千萬別為了出氣踩進違法取證陷阱，遇到高度懷疑先問清楚合法邊界。'
+      },
+      timeout: {
+        tag: 'bad', tagText: '時間到・差點被撞見',
+        title: '車燈閃了一下——他走進停車場了！',
+        story: '你來不及把 5 個破綻全翻完就被迫匆忙下車。別急，重整節奏再上車把剩下的細節抓出來。',
+        brand: '實地搜查最怕時間壓力下漏掉關鍵小細節，冷靜比速度更重要。'
+      }
+    }
+  },
+
+  case02: {
+    id: 'case02',
+    code: 'CASE 02',
+    title: '獨自出差的飯店房',
+    subtitle: '他說自己「一個人在台中出差」',
+    lobbyDesc: '晚上 11 點他傳來一張商旅報備照說累了先睡、拒接視訊。拉開窗簾、推開浴室門抓出 5 個破綻。',
+    mainImg: IMGS.c2_main,
+    timePlace: '23:48 PM · 商旅 12F',
+    story: '老公說公司臨時派他獨自去台中出差，晚上 11 點傳來這張商旅照片報備後就秒拒視訊。你決定用這張房間全景，把每個死角全部翻開檢查。',
+    premise: '前提：他說自己獨自一人在「台中」出差；他沒近視、不戴隱形眼鏡，你也沒留過長捲髮。',
+    tensionStages: [
+      [70, '他說剛洗完澡準備睡了，快檢查房間'],
+      [45, 'LINE 跳出「對方輸入中…」'],
+      [25, '⚠️ 浴室裡好像傳來吹風機停掉的聲音…'],
+      [10, '🚨 他準備要回撥視訊了，只剩最後幾秒！']
+    ],
+    isTwist: false,
+    poster: {
+      leadPlain: '他說自己',
+      leadQuote: '「一個人在台中出差」',
+      mainPrefix: '我在這間房抓到',
+      mainHl: '5 個破綻',
+      mainSuffix: '',
+      failHl: '這間房還沒翻完就被掛電話',
+      footerTitle: '拉開窗簾那一秒我真的笑出來',
+      footerSub: 'CASE 02 · 獨自出差的飯店房 · uicco.org',
+      reactions: [
+        { w: 112, text: '拉開窗簾直接笑出來', tone: 'gold' },
+        { w: 96,  text: '浴室裡竟然還插著電', tone: 'hot' },
+        { w: 88,  text: '抽屜拉開整個傻眼', tone: 'normal' },
+        { w: 108, text: '這個杯口真的藏不住', tone: 'normal' },
+        { w: 94,  text: '掀開棉被直接心涼了', tone: 'hot' }
+      ]
+    },
+    spots: {
+      window: {
+        name: '落地遮光窗簾', shortLabel: '台北101',
+        rect: { l: 59, t: 5, w: 40, h: 48, z: 5 },
+        closeupImg: IMGS.c2_window,
+        interact: { type: 'slide-right', cls: 'cover-curtain', label: '👉 按住往右拉開深灰遮光窗簾', sub: '看看窗外到底是不是台中' },
+        hits: [{ l: 48, t: 20, w: 22, h: 52 }],
+        foundText: '窗外直接矗立一根台北 101！他嘴上說在台中出差，人根本就在台北信義區附近！'
+      },
+      bathroom: {
+        name: '霧面玻璃浴室門', shortLabel: '離子夾浴巾',
+        rect: { l: 1, t: 2, w: 25, h: 90, z: 5 },
+        closeupImg: IMGS.c2_bathroom,
+        interact: { type: 'slide-right', cls: 'cover-frosted', label: '👉 按住推開霧面玻璃浴室門', sub: '門縫透出暖光，進去看看裡面' },
+        hits: [
+          { l: 46, t: 62, w: 20, h: 18 },
+          { l: 43, t: 32, w: 21, h: 28 }
+        ],
+        foundText: '洗手台放著剛用完、還亮著紅燈的離子夾，毛巾架上更掛著兩條用過弄濕（甚至沾粉底漬）的大浴巾！'
+      },
+      drawer: {
+        name: '床頭木抽屜', shortLabel: '日拋護唇膏',
+        rect: { l: 32, t: 60, w: 12, h: 24, z: 6 },
+        closeupImg: IMGS.c2_drawer,
+        interact: { type: 'tap-open', cls: 'cover-wood', label: '✋ 點擊拉開床頭櫃抽屜', sub: '看看有沒有倉促塞進去的東西' },
+        hits: [{ l: 48, t: 24, w: 38, h: 32 }],
+        foundText: '抽屜裡倉促塞著撕開的粉色牙刷袋、兩片剛拆封的日拋隱形眼鏡鋁箔盒，還有一支粉紅護唇膏！'
+      },
+      trash: {
+        name: '不鏽鋼腳踏垃圾桶', shortLabel: '口紅印杯',
+        rect: { l: 27, t: 69, w: 7, h: 17, z: 7 },
+        closeupImg: IMGS.c2_trash,
+        interact: { type: 'tap-open', cls: 'cover-metal', label: '🦶 點擊踩開不鏽鋼垃圾桶蓋', sub: '垃圾桶永遠最誠實' },
+        hits: [{ l: 29, t: 38, w: 23, h: 34 }],
+        foundText: '垃圾桶裡壓著兩杯飲料紙杯，其中一杯杯口印著清晰鮮紅的口紅印，旁邊還揉著兩人消費收據！'
+      },
+      bed: {
+        name: '飯店雙人床', shortLabel: '金耳環長髮',
+        rect: { l: 41, t: 46, w: 42, h: 46, z: 6 },
+        closeupImg: IMGS.c2_bed,
+        interact: { type: 'tap-open', cls: 'cover-duvet', label: '🛏️ 點擊掀開白色棉被一角', sub: '檢查枕頭縫與床單摺痕' },
+        hits: [{ l: 26, t: 42, w: 28, h: 34 }],
+        foundText: '枕頭縫裡掉出一隻精緻金色珍珠耳環，白床單上還纏著兩根深棕色長捲髮！'
+      }
+    },
+    normals: [
+      { name: '床頭檯燈', rect: { l: 33, t: 46, w: 7, h: 14, z: 7 }, img: IMGS.c2_main, msg: '這只是商旅標準床頭閱讀燈與開關，沒有異狀。' }
+    ],
+    decision: {
+      title: '連台北 101 都拍到了，你怎麼處理？',
+      desc: '他明明說人在台中出差，房裡卻有 5 項鐵證指向另一個人就在台北這間房裡：',
+      choices: [
+        { id: 'calm', title: '🧊 假裝信了「早點睡」，截圖保留對話與報備時間', desc: '先穩住對方不讓他警覺，把他說謊地點的對話紀錄與匯款／刷卡線索完整固定。' },
+        { id: 'rush', title: '🚕 連夜殺去台北信義區敲門衝房抓人', desc: '氣到直接訂高鐵衝去台北一間一間飯店找。' }
+      ]
+    },
+    outcomes: {
+      calm: {
+        tag: 'good', tagText: 'S 級冷靜佈局結局',
+        title: '一句「晚安早點睡」，讓他徹底放下戒心',
+        story: '你沒當場拆穿台北 101，反而讓他把「我在台中好累」的語音與文字講得更完整。這些前後矛盾的鐵證，成為日後最關鍵的誠信破口。',
+        brand: '出差型欺騙最怕「情緒戳破卻沒拿到實質出入證據」。冷靜鎖定他下一次相同行程，比連夜亂衝有效十倍。'
+      },
+      rush: {
+        tag: 'bad', tagText: '白跑一趟＋風險結局',
+        title: '半夜亂衝飯店不只撲空，還可能吃上侵入住宅罪',
+        story: '台北信義區周邊商旅上百家，你連房號都不知道；就算找到房間，未經同意強行破門錄影，實務上還可能反被提告侵入住宅。',
+        brand: '蒐證講究合法與精準，衝動破門往往讓原本站得住腳的受害者反而陷入被動。'
+      },
+      timeout: {
+        tag: 'bad', tagText: '時間到・報備結束',
+        title: '他傳了一句「睡囉」就把手機切飛航了',
+        story: '這間房裡還藏著沒翻完的破綻！再進房一次，把窗簾、浴室和抽屜全部搜徹底。',
+        brand: '很多真相都藏在「你以為很平常、懶得拉開看」的角落裡。'
+      }
+    }
+  },
+
+  case03: {
+    id: 'case03',
+    code: 'CASE 03',
+    title: '深夜書房・神反轉',
+    subtitle: '他連續兩週「半夜把自己鎖在書房」',
+    lobbyDesc: '帳單多出 6 萬不明消費、講電話避著你、桌上藏著第二支舊手機。警告：別急著衝動抓姦，小心冤枉好人！',
+    mainImg: IMGS.c3_main,
+    timePlace: '01:36 AM · 書房',
+    story: '這兩週他每晚半夜都把自己鎖在書房、講電話壓低聲音，上個月信用卡還多出一筆 6 萬多元不明消費。趁他下樓去超商買宵夜的 90 秒，你推開書房門決定查個水落石出。',
+    premise: '⚠️ 警告：這關非常容易誤判！如果還沒查完 5 個線索就急著攤牌，後果自負。',
+    tensionStages: [
+      [70, '超商就在樓下，動作快但一定要看仔細'],
+      [45, '桌上的舊手機螢幕剛剛微亮了一下…'],
+      [25, '⚠️ 樓下大門磁扣「嗶」了一聲…'],
+      [10, '🚨 他提著宵夜走到玄關了！']
+    ],
+    isTwist: true,
+    poster: {
+      leadPlain: '他連續兩週',
+      leadQuote: '「半夜把自己鎖在書房」',
+      mainPrefix: '我偷查完',
+      mainHl: '5 個線索',
+      mainSuffix: '直接傻眼',
+      failHl: '還沒查完就衝動翻車了',
+      footerTitle: '看到最後一個我差點對他下跪道歉',
+      footerSub: 'CASE 03 · 深夜書房（反轉） · uicco.org',
+      reactions: [
+        { w: 108, text: '看到這個差點直接摔門', tone: 'hot' },
+        { w: 114, text: '這名字出現我心跳漏一拍', tone: 'hot' },
+        { w: 92,  text: '抽屜打開手都在抖', tone: 'normal' },
+        { w: 102, text: '還好我沒直接衝去吵架', tone: 'normal' },
+        { w: 96,  text: '看到最後一個我直接想哭', tone: 'gold' }
+      ]
+    },
+    spots: {
+      drawer: {
+        name: '書桌左側抽屜', shortLabel: '刻字鑽戒',
+        rect: { l: 33, t: 55, w: 12, h: 19, z: 6 },
+        closeupImg: IMGS.c3_drawer,
+        interact: { type: 'tap-open', cls: 'cover-wood', label: '✋ 點擊拉開書桌抽屜', sub: '裡面藏著一個深紅色小盒子…' },
+        hits: [{ l: 25, t: 28, w: 32, h: 42 }],
+        docTrigger: {
+          hint: '抽屜裡竟然藏著一顆鑽戒！！點一下絨布戒盒細看戒環內側……',
+          html: `<div class="web-ui" onclick="confirmDocHit()">
+            <div style="color:#FCA5A5;font-size:11px;font-weight:800;letter-spacing:0.1em;">ZOOM IN // 戒環內側雷射刻字</div>
+            <div style="margin:12px 0;padding:14px;background:#1F2430;border-radius:10px;text-align:center;font-size:18px;font-weight:900;color:#FDE047;letter-spacing:0.08em;">B &amp; Y · 5th Anniversary</div>
+            <div style="color:#D1D5DB;">等等……那不是別人的縮寫，那是<strong>你和他的英文名字縮寫</strong>，而且下週就是你們結婚五週年！那筆 6 萬塊刷卡原來是買這個……</div>
+            <div class="memo">👆 點擊確認收錄線索（先別哭，繼續把另外幾個查完）</div>
+          </div>`
+        },
+        foundText: '差點誤會大了！抽屜裡的單鑽戒內側竟刻著「你們倆的縮寫＋五週年紀念」，那筆 6 萬刷卡根本是買給你的！'
+      },
+      laptop: {
+        name: '書桌銀色筆電', shortLabel: '訂單備註',
+        rect: { l: 44, t: 37, w: 22, h: 28, z: 6 },
+        closeupImg: IMGS.c3_laptop,
+        interact: { type: 'tap-open', cls: 'cover-dark', label: '💻 點擊喚醒休眠中的筆電', sub: '看看他剛剛急著蓋上的網頁是什麼' },
+        hits: [{ l: 20, t: 16, w: 46, h: 44 }],
+        docTrigger: {
+          hint: '螢幕停在精品珠寶頁面！點螢幕查看完整訂單備註……',
+          html: `<div class="web-ui" onclick="confirmDocHit()">
+            <div style="color:#9CA3AF;font-size:11px;">訂購紀錄 #TW-2026-5020 · 已付款 NT$ 62,800</div>
+            <div style="font-size:15px;font-weight:900;margin-top:4px;">訂製單鑽紀念戒（戒圍：國際圍 #9）</div>
+            <div class="memo">📝 買家給賣家的悄悄話：<br>「戒圍是我趁太太睡著拿紅線偷量的左手無名指，拜託務必寄到我公司櫃檯、發票也別寄回家，她很敏感，被提早發現驚喜就破功了！感謝！」</div>
+            <div style="margin-top:10px;text-align:center;color:#4ADE80;font-weight:800;">👆 點擊收錄這條讓人瞬間破防的真相</div>
+          </div>`
+        },
+        foundText: '筆電訂單備註寫著「趁太太睡著拿紅線偷量戒圍、務必寄公司別讓她提早發現驚喜」……瞬間臉紅！'
+      },
+      trash: {
+        name: '桌下廢紙簍', shortLabel: '誓詞草稿',
+        rect: { l: 23, t: 67, w: 11, h: 26, z: 6 },
+        closeupImg: IMGS.c3_trash,
+        interact: { type: 'none' },
+        hits: [{ l: 32, t: 42, w: 30, h: 34 }],
+        docTrigger: {
+          hint: '廢紙簍裡有一團寫滿藍字的筆記紙——點紙團攤平看寫給誰的！',
+          html: `<div class="paper-doc" onclick="confirmDocHit()">
+            <h4>揉皺的手寫筆記紙（已攤平）</h4>
+            <div style="color:#1E3A8A;font-style:italic;line-height:1.7;">
+              「老婆，這五年辛苦妳了……<s>（太老派重寫）</s><br>
+              我知道這陣子加班很少陪妳，怕當天講出來太緊張結巴，先半夜躲在書房寫下來背。<br>
+              下週五週年，我們去海邊住一晚好不好……」
+            </div>
+            <div class="hl-box">👆 點擊確認收錄：根本不是寫給小三的情書，是寫給你的五週年誓詞草稿！</div>
+          </div>`
+        },
+        foundText: '攤平皺紙一看，竟是他半夜躲書房塗塗改改、背給你的五週年紀念日誓詞草稿！'
+      },
+      envelope: {
+        name: '書架牛皮紙袋', shortLabel: '海景訂房',
+        rect: { l: 1, t: 30, w: 21, h: 36, z: 5 },
+        closeupImg: IMGS.c3_envelope,
+        interact: { type: 'tap-open', cls: 'cover-wood', label: '📁 點擊從書縫抽出牛皮紙袋', sub: '裡面夾著海景飯店摺頁與紙張' },
+        hits: [{ l: 18, t: 14, w: 48, h: 48 }],
+        docTrigger: {
+          hint: '裡面是五星海景度假飯店摺頁與折疊確認單——點白紙翻開看入住人姓名！',
+          html: `<div class="paper-doc" onclick="confirmDocHit()">
+            <h4>五星海景度假飯店｜訂房確認單</h4>
+            <div>房型：頂樓全海景紀念日套房（一泊二食）</div>
+            <div>入住日期：下週六（結婚五週年紀念日）</div>
+            <div>入住貴賓：<strong>陳柏宇 先生 ／ 林芸希 小姐（就是你！）</strong></div>
+            <div>特殊需求：請協助佈置紀念日花束，太太對百合過敏改用玫瑰。</div>
+            <div class="hl-box">👆 點擊確認收錄：連你對百合過敏都寫在備註裡了……</div>
+          </div>`
+        },
+        foundText: '牛皮紙袋裡的五星海景飯店確認單，入住人就是你們兩人，還細心備註「太太對百合過敏改用玫瑰」！'
+      },
+      phone: {
+        name: '第二支舊手機', shortLabel: '閨蜜密謀',
+        rect: { l: 70, t: 65, w: 13, h: 14, z: 7 },
+        closeupImg: IMGS.c3_phone,
+        interact: { type: 'slide-right', cls: 'cover-dark', label: '📱 按住滑開解鎖第二支舊手機', sub: '他幹嘛偷留一支舊手機？' },
+        hits: [{ l: 34, t: 14, w: 34, h: 72 }],
+        docTrigger: {
+          hint: '舊手機螢幕置頂一則「小琪（別接）」未讀訊息——深呼吸，點開看對話！',
+          html: `<div class="line-ui" onclick="confirmDocHit()">
+            <div class="line-bar"><span>◀ 小琪（別接）</span><span style="font-size:11px;opacity:0.8;">你的親閨蜜</span></div>
+            <div class="line-body">
+              <div class="msg-r">救命！我怕主手機跳你通知被她看到，只好拿舊手機密你</div>
+              <div class="msg-l">哈哈哈哈你真的超孬！放心啦我昨天幫你套話了，她最喜歡單鑽極簡款</div>
+              <div class="msg-l">對了你最近半夜鎖書房她好像有點起疑，你下週驚喜再不揭曉你要完蛋了😂</div>
+              <div class="msg-r">收到！戒指和海景房都訂好了，千萬別破梗拜託！！</div>
+              <div style="margin-top:4px;background:#1E293B;color:#FDE047;padding:7px;border-radius:8px;text-align:center;font-weight:800;">👆 原來「小琪」是你的親閨蜜！！點擊收錄神反轉證據</div>
+            </div>
+          </div>`
+        },
+        foundText: '心臟差點停掉的「小琪（別接）」竟然是你親閨蜜！他拿舊手機只是怕跳通知破梗，兩人正在幫你密謀五週年驚喜！'
+      }
+    },
+    normals: [
+      { name: '黑咖啡與檯燈', rect: { l: 63, t: 24, w: 17, h: 36, z: 5 }, img: IMGS.c3_main, msg: '半杯早就涼掉的黑咖啡，看來他最近半夜真的很認真在忙什麼。' }
+    ],
+    decision: {
+      title: '真相大白：他根本沒出軌，是在偷偷準備驚喜！',
+      desc: '玄關已經傳來開門聲，他提著宵夜走過來了。幸好你剛剛有把 5 個線索全部看完：',
+      choices: [
+        { id: 'pretend', title: '🤫 秒速把東西歸位裝睡，下週乖乖等他驚喜！', desc: '不動聲色溜回房間，配合演出讓他的五週年計畫完美成功。' },
+        { id: 'confess', title: '🥹 笑著走出去自首：「剛差點以為你外遇啦！」', desc: '雖然破梗了，但抱著他把這兩週的委屈和感動一次說開。' }
+      ]
+    },
+    outcomes: {
+      pretend: {
+        tag: 'twist', tagText: '神反轉・奧斯卡最佳演技結局',
+        title: '還好你夠冷靜，沒親手毀掉五週年驚喜！',
+        story: '你 3 秒把抽屜與紙袋原封不動歸位，溜回客廳接過宵夜還誇他辛苦了。下週海景房裡他緊張拿出刻字鑽戒時，你配合演出滿臉驚喜——這輩子最慶幸自己沒有看一半就衝動吵架。',
+        brand: '一統徵信最常提醒委託人的真心話：「真正的調查，不是為了抓錯，而是為了看清真相、別冤枉真心對你的人。」'
+      },
+      confess: {
+        tag: 'twist', tagText: '神反轉・又糗又甜結局',
+        title: '他聽完笑到差點把宵夜打翻：「妳連我舊手機都翻了？」',
+        story: '雖然五週年驚喜提早一週破梗，但他看你眼眶紅紅的樣子反而超心疼，當場把戒盒拿出來先幫你戴上，兩人笑罵著打給閨蜜小琪。',
+        brand: '有疑問查清楚是好事，重點是「查完整、不腦補」，才不會把一段好感情吵壞。'
+      },
+      early_fail: {
+        tag: 'bad', tagText: '大型社死・冤枉好人結局',
+        title: '慘了！你只看到鑽戒／舊手機就衝出去開罵……',
+        story: '你氣沖沖衝到玄關質問他「6 萬塊買給誰、小琪是誰」，結果他一臉錯愕地掏出刻著你名字的戒盒，閨蜜小琪在電話擴音裡笑到喘不過氣……全場社死，五週年驚喜直接報銷！',
+        brand: '看吧！還沒查完就憑片面線索定罪最容易翻車。按下面再進書房一次，把 5 個完整真相全部看完！'
+      },
+      timeout: {
+        tag: 'bad', tagText: '時間到・差點被撞見',
+        title: '門把轉動了——你趕緊溜出書房！',
+        story: '這間書房藏著超級大反轉，沒翻完 5 個線索你一定會誤會他！再進去把真相查到底。',
+        brand: '只看一半的片段最容易讓人誤會，把全貌拼齊才是成熟大人的搜查方式。'
+      }
+    }
+  }
+};
+
+// ===== 全域狀態 =====
+let soundOn = true;
+let audioCtx = null;
+let clearedCases = {};
+let activeCaseId = 'case01';
+let foundOrder = []; // 依玩家實際發現順序記錄 spotKey
+let timerId = null;
+let timeLeft = 90;
+let startTimeMs = 0;
+let currentSpotKey = null;
+let currentOutcomeKey = null;
+let lastPosterDataUrl = '';
+
+function getCase() { return CASES[activeCaseId]; }
+
+function playSound(type) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (type === 'tap') { osc.frequency.setValueAtTime(520, now); gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06); osc.start(now); osc.stop(now + 0.06); }
+    else if (type === 'hit') { osc.type='triangle'; osc.frequency.setValueAtTime(660, now); osc.frequency.setValueAtTime(880, now + 0.08); gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24); osc.start(now); osc.stop(now + 0.24); }
+    else if (type === 'miss') { osc.type='sawtooth'; osc.frequency.setValueAtTime(170, now); gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14); osc.start(now); osc.stop(now + 0.14); }
+    else if (type === 'open') { osc.frequency.setValueAtTime(320, now); osc.frequency.linearRampToValueAtTime(480, now + 0.1); gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12); osc.start(now); osc.stop(now + 0.12); }
+  } catch (e) {}
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊 音效' : '🔇 靜音';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('btn-home').style.display = id === 'screen-lobby' ? 'none' : 'inline-block';
+}
+
+function renderLobby() {
+  const list = document.getElementById('case-list');
+  const clearedCount = Object.keys(clearedCases).length;
+  document.getElementById('lobby-progress').textContent = `● 已結案 ${clearedCount} / 3 關`;
+  document.getElementById('bar-title').textContent = '現場採證實錄';
+  list.innerHTML = Object.values(CASES).map(c => {
+    const rec = clearedCases[c.id];
+    const statusHtml = rec
+      ? `<span class="case-status cleared mono">✓ 已結案 · ${rec.sec}s</span>`
+      : `<span class="case-status">可開始</span>`;
+    const twistHtml = c.isTwist ? `<span class="case-twist-badge">⚠️ 警告：小心冤枉好人</span>` : '';
+    return `<button class="case-card" data-case="${c.id}" onclick="openIntro('${c.id}')">
+      <div class="case-thumb">
+        <img src="${c.mainImg}" alt="${c.title}">
+        <span class="case-tag mono">${c.code}</span>
+        ${statusHtml}
+        ${twistHtml}
+      </div>
+      <div class="case-body">
+        <div class="case-name">《${c.title}》</div>
+        <div class="case-desc">${c.lobbyDesc}</div>
+        <div class="case-foot">
+          <span class="mono">${c.timePlace}</span>
+          <span class="case-go">進入現場 →</span>
+        </div>
+      </div>
+    </button>`;
+  }).join('');
+}
+
+function goLobby() {
+  clearInterval(timerId);
+  closeSheet();
+  renderLobby();
+  showScreen('screen-lobby');
+}
+
+function openIntro(caseId) {
+  playSound('tap');
+  activeCaseId = caseId;
+  const c = getCase();
+  document.getElementById('bar-title').textContent = `${c.code} · ${c.title}`;
+  document.getElementById('intro-photo').src = c.mainImg;
+  document.getElementById('intro-badge').textContent = `${c.code} // ${c.timePlace}`;
+  document.getElementById('intro-title').textContent = `《${c.title}》`;
+  document.getElementById('intro-story').textContent = c.story;
+  document.getElementById('intro-premise').textContent = c.premise;
+  showScreen('screen-intro');
+}
+
+function startCase() {
+  playSound('open');
+  const c = getCase();
+  foundOrder = [];
+  timeLeft = 90;
+  startTimeMs = Date.now();
+  closeSheet();
+
+  document.getElementById('scene-photo').src = c.mainImg;
+  document.getElementById('pinned-layer').innerHTML = '';
+
+  // 渲染主圖熱區（含破綻與正常對照）
+  const hl = document.getElementById('hotspots-layer');
+  let html = '';
+  Object.entries(c.spots).forEach(([k, s]) => {
+    const z = s.rect.z || 5;
+    html += `<button class="hotspot" data-spot="${k}" aria-label="${s.name}"
+      style="left:${s.rect.l}%;top:${s.rect.t}%;width:${s.rect.w}%;height:${s.rect.h}%;z-index:${z};"
+      onclick="inspectSpot(event,'${k}')"></button>`;
+  });
+  (c.normals || []).forEach((n, idx) => {
+    const z = n.rect.z || 5;
+    html += `<button class="hotspot" data-normal="${idx}" aria-label="${n.name}"
+      style="left:${n.rect.l}%;top:${n.rect.t}%;width:${n.rect.w}%;height:${n.rect.h}%;z-index:${z};"
+      onclick="inspectNormal(event,${idx})"></button>`;
+  });
+  hl.innerHTML = html;
+
+  renderDock();
+  updateHud();
+  showScreen('screen-play');
+
+  // 進場自動輕微左右環視引導
+  const vp = document.getElementById('scene-viewport');
+  setTimeout(() => {
+    const maxScroll = vp.scrollWidth - vp.clientWidth;
+    if (maxScroll > 20) {
+      vp.scrollTo({ left: maxScroll * 0.52, behavior: 'smooth' });
+      setTimeout(() => vp.scrollTo({ left: maxScroll * 0.22, behavior: 'smooth' }), 420);
+    }
+  }, 150);
+
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    timeLeft--;
+    updateHud();
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      closeSheet();
+      showOutcome('timeout');
+    }
+  }, 1000);
+}
+
+function updateHud() {
+  const c = getCase();
+  const m = String(Math.floor(Math.max(0, timeLeft) / 60)).padStart(2, '0');
+  const s = String(Math.max(0, timeLeft) % 60).padStart(2, '0');
+  const tEl = document.getElementById('hud-timer');
+  tEl.textContent = `${m}:${s}`;
+  tEl.classList.toggle('danger', timeLeft <= 20);
+  document.getElementById('hud-count').textContent = `${foundOrder.length} / 5`;
+
+  let msg = '左右滑動檢查現場';
+  for (const [sec, txt] of c.tensionStages) {
+    if (timeLeft <= sec) msg = txt;
+  }
+  document.getElementById('hud-tension').textContent = msg;
+}
+
+function panScene(dir) {
+  const vp = document.getElementById('scene-viewport');
+  vp.scrollBy({ left: dir * 180, behavior: 'smooth' });
+}
+
+let toastTimer = null;
+function showSceneToast(msg) {
+  const el = document.getElementById('scene-toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function spawnRipple(container, ev) {
+  const rect = container.getBoundingClientRect();
+  const r = document.createElement('div');
+  r.className = 'tap-ripple';
+  r.style.left = (ev.clientX - rect.left) + 'px';
+  r.style.top = (ev.clientY - rect.top) + 'px';
+  container.appendChild(r);
+  setTimeout(() => r.remove(), 460);
+}
+
+function onSceneBlankClick(ev) {
+  if (ev.target.closest('.hotspot')) return;
+  playSound('tap');
+  spawnRipple(document.getElementById('scene-canvas'), ev);
+  showSceneToast('這裡看起來沒什麼異常，試試看翻找其他地方。');
+}
+
+function inspectNormal(ev, idx) {
+  ev.stopPropagation();
+  playSound('tap');
+  const n = getCase().normals[idx];
+  showSceneToast(n.msg);
+}
+
+function inspectSpot(ev, key) {
+  if (ev) ev.stopPropagation();
+  playSound('open');
+  currentSpotKey = key;
+  const c = getCase();
+  const s = c.spots[key];
+  const already = foundOrder.includes(key);
+
+  document.getElementById('sheet-title').textContent = `放大檢查：${s.name}`;
+  document.getElementById('cu-photo').src = s.closeupImg;
+  const docOv = document.getElementById('doc-overlay');
+  docOv.classList.remove('open');
+  docOv.innerHTML = '';
+
+  // 破綻點擊區
+  const hitsEl = document.getElementById('cu-hits');
+  hitsEl.innerHTML = s.hits.map((h, i) => `
+    <button class="cu-hit ${already ? 'revealed' : ''}" data-hit="${i}"
+      style="left:${h.l}%;top:${h.t}%;width:${h.w}%;height:${h.h}%;"
+      onclick="onHitClick(event)"></button>
+  `).join('');
+
+  // 互動遮罩（如果還沒找到且有互動遮罩，先蓋上要玩家親手打開）
+  const intEl = document.getElementById('cu-interact');
+  intEl.innerHTML = '';
+  if (!already && s.interact && s.interact.type !== 'none') {
+    const cov = document.createElement('div');
+    cov.className = `interact-cover ${s.interact.cls}`;
+    cov.id = 'active-cover';
+    cov.innerHTML = `<div class="cover-pill">${s.interact.label}</div><div class="cover-sub">${s.interact.sub}</div>`;
+    if (s.interact.type === 'slide-right') {
+      let startX = null;
+      cov.addEventListener('pointerdown', e => { startX = e.clientX; cov.setPointerCapture(e.pointerId); });
+      cov.addEventListener('pointermove', e => {
+        if (startX === null) return;
+        const dx = Math.max(0, e.clientX - startX);
+        cov.style.transform = `translateX(${dx}px)`;
+        if (dx > 65) { startX = null; dismissCover(cov); }
+      });
+      cov.addEventListener('pointerup', () => { startX = null; });
+      cov.addEventListener('click', () => dismissCover(cov));
+    } else {
+      cov.addEventListener('click', () => dismissCover(cov));
+    }
+    intEl.appendChild(cov);
+  }
+
+  const fb = document.getElementById('sheet-fb');
+  if (already) {
+    fb.className = 'sheet-fb hit';
+    const orderNum = foundOrder.indexOf(key) + 1;
+    fb.textContent = `✓ 已收錄為線索 #${orderNum}：${s.foundText}`;
+  } else {
+    fb.className = 'sheet-fb';
+    fb.textContent = s.docTrigger ? s.docTrigger.hint : '零提示模式：盯著放大照片，直接點出可疑的破綻。';
+  }
+  document.getElementById('sheet-backdrop').classList.add('open');
+}
+
+function dismissCover(cov) {
+  if (!cov || cov.dataset.gone) return;
+  cov.dataset.gone = '1';
+  playSound('open');
+  cov.style.transform = 'translateX(105%)';
+  cov.style.opacity = '0';
+  setTimeout(() => cov.remove(), 340);
+}
+
+function onHitClick(ev) {
+  ev.stopPropagation();
+  const s = getCase().spots[currentSpotKey];
+  if (foundOrder.includes(currentSpotKey)) return;
+  if (s.docTrigger) {
+    playSound('open');
+    const docOv = document.getElementById('doc-overlay');
+    docOv.innerHTML = s.docTrigger.html;
+    docOv.classList.add('open');
+    return;
+  }
+  confirmClueHit(currentSpotKey);
+}
+
+function confirmDocHit() {
+  document.getElementById('doc-overlay').classList.remove('open');
+  confirmClueHit(currentSpotKey);
+}
+
+function onCloseupMiss(ev) {
+  if (ev.target.closest('.cu-hit') || ev.target.closest('.interact-cover') || ev.target.closest('.doc-overlay')) return;
+  if (foundOrder.includes(currentSpotKey)) return;
+  playSound('miss');
+  spawnRipple(document.getElementById('closeup-stage'), ev);
+  const fb = document.getElementById('sheet-fb');
+  fb.className = 'sheet-fb miss';
+  fb.textContent = '這個位置沒發現異狀，再仔細觀察畫面裡哪裡怪怪的。';
+}
+
+function confirmClueHit(key) {
+  if (foundOrder.includes(key)) return;
+  playSound('hit');
+  foundOrder.push(key);
+  const orderNum = foundOrder.length;
+  const s = getCase().spots[key];
+
+  document.querySelectorAll('#cu-hits .cu-hit').forEach(b => b.classList.add('revealed'));
+  const fb = document.getElementById('sheet-fb');
+  fb.className = 'sheet-fb hit';
+  fb.textContent = `✓ 線索 #${orderNum} 已收錄！${s.foundText}`;
+
+  // 在主圖上標記永久紅框＋動態序號（1→2→3→4→5）
+  const pin = document.createElement('div');
+  pin.className = 'pinned-box';
+  pin.style.left = s.rect.l + '%';
+  pin.style.top = s.rect.t + '%';
+  pin.style.width = s.rect.w + '%';
+  pin.style.height = s.rect.h + '%';
+  pin.innerHTML = `<span class="pinned-tag">#${orderNum} ${s.shortLabel}</span>`;
+  document.getElementById('pinned-layer').appendChild(pin);
+
+  renderDock();
+  updateHud();
+}
+
+function closeSheet() {
+  document.getElementById('sheet-backdrop').classList.remove('open');
+}
+
+function renderDock() {
+  const c = getCase();
+  const row = document.getElementById('dock-row');
+  let html = '';
+  for (let i = 0; i < 5; i++) {
+    const key = foundOrder[i];
+    if (key) {
+      const s = c.spots[key];
+      html += `<div class="ev-slot found" onclick="inspectSpot(null,'${key}')">
+        <span class="n mono">#${i + 1}</span>
+        <span class="lbl">${s.shortLabel}</span>
+      </div>`;
+    } else {
+      html += `<div class="ev-slot">
+        <span class="n mono">#${i + 1}</span>
+        <span class="lbl">未發現</span>
+      </div>`;
+    }
+  }
+  row.innerHTML = html;
+
+  const btn = document.getElementById('btn-confront');
+  if (foundOrder.length === 5) {
+    btn.className = 'btn-confront ready';
+    btn.textContent = '✓ 5 個線索全齊！進入結案抉擇 →';
+  } else if (c.isTwist && foundOrder.length >= 1) {
+    btn.className = 'btn-confront early';
+    btn.textContent = `忍不住了？現在就衝出去攤牌（已查 ${foundOrder.length}/5）`;
+  } else {
+    btn.className = 'btn-confront';
+    btn.textContent = `繼續在現場翻找線索（${foundOrder.length} / 5）`;
+  }
+}
+
+function handleConfrontClick() {
+  const c = getCase();
+  if (foundOrder.length === 5) {
+    clearInterval(timerId);
+    openDecision();
+  } else if (c.isTwist && foundOrder.length >= 1) {
+    clearInterval(timerId);
+    showOutcome('early_fail');
+  } else {
+    showSceneToast(`還差 ${5 - foundOrder.length} 個線索，再左右滑動翻找看看！`);
+  }
+}
+
+function openDecision() {
+  playSound('open');
+  const c = getCase();
+  document.getElementById('dec-title').textContent = c.decision.title;
+  document.getElementById('dec-desc').textContent = c.decision.desc;
+  document.getElementById('choice-list').innerHTML = c.decision.choices.map(ch => `
+    <button class="choice-btn" data-choice="${ch.id}" onclick="showOutcome('${ch.id}')">
+      <div class="ct">${ch.title}</div>
+      <div class="cd">${ch.desc}</div>
+    </button>
+  `).join('');
+  showScreen('screen-decision');
+}
+
+async function showOutcome(outcomeKey) {
+  playSound(outcomeKey === 'calm' || outcomeKey === 'pretend' || outcomeKey === 'confess' ? 'hit' : 'miss');
+  currentOutcomeKey = outcomeKey;
+  const c = getCase();
+  const o = c.outcomes[outcomeKey];
+  const elapsed = Math.max(8, Math.min(90, Math.round((Date.now() - startTimeMs) / 1000)));
+
+  if (foundOrder.length === 5 && outcomeKey !== 'timeout' && outcomeKey !== 'early_fail') {
+    clearedCases[c.id] = { sec: elapsed };
+  }
+
+  const tagEl = document.getElementById('res-tag');
+  tagEl.className = `res-tag ${o.tag}`;
+  tagEl.textContent = o.tagText;
+  document.getElementById('res-title').textContent = o.title;
+  document.getElementById('res-story').textContent = o.story;
+  document.getElementById('res-brand-note').textContent = o.brand;
+
+  const order = ['case01', 'case02', 'case03'];
+  const nextId = order[(order.indexOf(activeCaseId) + 1) % order.length];
+  document.getElementById('btn-next-case').textContent = `挑戰下一關：${CASES[nextId].code}《${CASES[nextId].title}》→`;
+
+  const pImg = document.getElementById('poster-img');
+  pImg.dataset.ready = '0';
+  pImg.removeAttribute('src');
+  showScreen('screen-result');
+  lastPosterDataUrl = await buildVersionAPoster(c, elapsed, foundOrder.length);
+  pImg.src = lastPosterDataUrl;
+  pImg.dataset.ready = activeCaseId + '-' + foundOrder.length;
+}
+
+function goNextCase() {
+  const order = ['case01', 'case02', 'case03'];
+  const nextId = order[(order.indexOf(activeCaseId) + 1) % order.length];
+  openIntro(nextId);
+}
+
+// ===== 版本 A 精簡定案版 9:16 分享圖卡 (1080x1920) =====
+// 嚴格移除「38 秒全拆穿…」與照片左下「前提：…」兩行
+function loadImg(src) {
+  return new Promise((res, rej) => {
+    const i = new Image();
+    i.onload = () => res(i);
+    i.onerror = rej;
+    i.src = src;
+  });
+}
+
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawCover(ctx, img, x, y, w, h) {
+  const ir = img.width / img.height, tr = w / h;
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (ir > tr) { sw = img.height * tr; sx = (img.width - sw) / 2; }
+  else { sh = img.width / tr; sy = (img.height - sh) / 2; }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+async function buildVersionAPoster(c, elapsedSec, foundCount) {
+  const W = 1080, H = 1920;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  // 1. 深黑底＋右上極微紅暈
+  ctx.fillStyle = '#0B0D11';
+  ctx.fillRect(0, 0, W, H);
+  const grd = ctx.createRadialGradient(W * 0.82, H * 0.08, 20, W * 0.82, H * 0.08, 520);
+  grd.addColorStop(0, 'rgba(220,38,38,0.16)');
+  grd.addColorStop(1, 'rgba(11,13,17,0)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  const px = 64;
+  // 2. 頂部細列
+  ctx.fillStyle = '#EF4444';
+  ctx.beginPath(); ctx.arc(px + 9, 86, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#9CA3AF';
+  ctx.font = '600 24px ui-monospace, Menlo, "Noto Sans TC", sans-serif';
+  ctx.fillText('無雷吃瓜版 // 已幫你碼掉', px + 30, 95);
+  ctx.textAlign = 'right';
+  ctx.fillText(c.timePlace, W - px, 95);
+  ctx.textAlign = 'left';
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(px, 126); ctx.lineTo(W - px, 126); ctx.stroke();
+
+  // 3. 大標題兩行（已刪除副標「38 秒全拆穿…」那行，空間更挺拔）
+  ctx.font = '800 40px "Noto Sans TC", "PingFang TC", sans-serif';
+  ctx.fillStyle = '#D1D5DB';
+  const lead1 = c.poster.leadPlain;
+  ctx.fillText(lead1, px, 206);
+  const w1 = ctx.measureText(lead1).width;
+  ctx.fillStyle = '#FACC15';
+  ctx.fillText(c.poster.leadQuote, px + w1 + 4, 206);
+
+  // 第二行主標＋紅底塊
+  ctx.font = '900 72px "Noto Sans TC", "PingFang TC", sans-serif';
+  const pfx = c.poster.mainPrefix;
+  const hlTxt = foundCount === 5 ? c.poster.mainHl : `${foundCount} / 5 個線索`;
+  const sfx = foundCount === 5 ? c.poster.mainSuffix : '';
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(pfx, px, 304);
+  const pfxW = ctx.measureText(pfx).width;
+  const hlW = ctx.measureText(hlTxt).width;
+  const boxX = px + pfxW + 14;
+  const boxY = 232;
+  rrect(ctx, boxX, boxY, hlW + 32, 92, 12);
+  ctx.fillStyle = '#EF4444';
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(hlTxt, boxX + 16, 304);
+  if (sfx) {
+    // 若後面還有字（如 CASE 03「直接傻眼」），放第三行避免太擠
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(sfx, px, 396);
+  }
+
+  // 4. 大片無字實拍原圖（已刪除左下「前提：…」那行！）
+  const photoY = sfx ? 444 : 368;
+  const photoW = W - px * 2;
+  const photoH = sfx ? 520 : 566;
+  const mainPhoto = await loadImg(c.mainImg);
+  ctx.save();
+  rrect(ctx, px, photoY, photoW, photoH, 28);
+  ctx.clip();
+  drawCover(ctx, mainPhoto, px, photoY, photoW, photoH);
+  ctx.restore();
+  rrect(ctx, px, photoY, photoW, photoH, 28);
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 照片右上僅留低調戰績膠囊（TOP % · 秒數）
+  const pct = foundCount === 5 ? Math.max(2, Math.min(28, Math.round(elapsedSec * 0.25))) : 54;
+  const badgeText = `TOP ${pct}% · ${elapsedSec}s`;
+  ctx.font = '700 24px ui-monospace, Menlo, sans-serif';
+  const bw = ctx.measureText(badgeText).width + 44;
+  const bx = px + photoW - bw - 24;
+  const by = photoY + 24;
+  rrect(ctx, bx, by, bw, 52, 14);
+  ctx.fillStyle = 'rgba(11,13,17,0.82)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#FACC15';
+  ctx.fillText(badgeText, bx + 22, by + 35);
+
+  // 5. 中段 5 條「搜查筆記（關鍵字已塗黑）」卡片
+  const panelY = photoY + photoH + 38;
+  const panelH = 560;
+  rrect(ctx, px, panelY, photoW, panelH, 28);
+  ctx.fillStyle = '#13161D';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.font = '600 24px ui-monospace, Menlo, "Noto Sans TC", sans-serif';
+  ctx.fillStyle = '#9CA3AF';
+  ctx.fillText('搜查筆記（關鍵字已塗黑）', px + 40, panelY + 56);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = foundCount === 5 ? '#4ADE80' : '#FACC15';
+  ctx.fillText(`${foundCount} / 5 FOUND`, px + photoW - 40, panelY + 56);
+  ctx.textAlign = 'left';
+
+  // 畫 5 列斜紋塗黑條＋吃瓜反應吐槽
+  for (let i = 0; i < 5; i++) {
+    const ry = panelY + 114 + i * 90;
+    const item = c.poster.reactions[i];
+    const unlocked = i < foundCount;
+    if (i > 0) {
+      ctx.save();
+      ctx.setLineDash([8, 8]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px + 40, ry - 44); ctx.lineTo(px + photoW - 40, ry - 44); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.font = '700 26px ui-monospace, Menlo, sans-serif';
+    ctx.fillStyle = unlocked ? '#EF4444' : '#4B5563';
+    ctx.fillText(`0${i + 1}`, px + 40, ry + 8);
+
+    // 斜紋黑條
+    const barX = px + 104;
+    const barW = item.w * 2;
+    const barY = ry - 20;
+    const barH = 38;
+    ctx.save();
+    rrect(ctx, barX, barY, barW, barH, 6);
+    ctx.clip();
+    ctx.fillStyle = '#1E222B';
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.strokeStyle = '#2A2F3D';
+    ctx.lineWidth = 10;
+    for (let sx = -40; sx < barW + 40; sx += 24) {
+      ctx.beginPath(); ctx.moveTo(barX + sx, barY + barH); ctx.lineTo(barX + sx + 24, barY); ctx.stroke();
+    }
+    ctx.restore();
+    rrect(ctx, barX, barY, barW, barH, 6);
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 右側吐槽文案
+    ctx.font = '700 30px "Noto Sans TC", "PingFang TC", sans-serif';
+    if (!unlocked) ctx.fillStyle = '#4B5563';
+    else if (item.tone === 'hot') ctx.fillStyle = '#FCA5A5';
+    else if (item.tone === 'gold') ctx.fillStyle = '#FDE047';
+    else ctx.fillStyle = '#F3F4F6';
+    ctx.fillText(unlocked ? item.text : '（還沒翻出來）', barX + barW + 24, ry + 10);
+  }
+
+  // 6. 底部虛線限動連結貼紙槽
+  const footY = H - 200;
+  const footH = 136;
+  ctx.save();
+  ctx.setLineDash([12, 10]);
+  rrect(ctx, px, footY, photoW, footH, 24);
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.font = '800 31px "Noto Sans TC", "PingFang TC", sans-serif';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(c.poster.footerTitle, px + 34, footY + 60);
+  ctx.font = '500 23px ui-monospace, Menlo, "Noto Sans TC", sans-serif';
+  ctx.fillStyle = '#9CA3AF';
+  ctx.fillText(c.poster.footerSub, px + 34, footY + 102);
+
+  // 右側「連結貼這裡 ↗」膠囊
+  const slotW = 216, slotH = 68;
+  const slotX = px + photoW - slotW - 30;
+  const slotY = footY + (footH - slotH) / 2;
+  rrect(ctx, slotX, slotY, slotW, slotH, 16);
+  ctx.fillStyle = 'rgba(250,204,21,0.1)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(250,204,21,0.5)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.font = '800 24px "Noto Sans TC", "PingFang TC", sans-serif';
+  ctx.fillStyle = '#FDE047';
+  ctx.textAlign = 'center';
+  ctx.fillText('連結貼這裡 ↗', slotX + slotW / 2, slotY + 43);
+  ctx.textAlign = 'left';
+
+  return cv.toDataURL('image/png');
+}
+
+function downloadPoster() {
+  if (!lastPosterDataUrl) return;
+  const a = document.createElement('a');
+  a.href = lastPosterDataUrl;
+  a.download = `${activeCaseId}-share-9x16.png`;
+  a.click();
+}
+
+function copyShareText() {
+  const c = getCase();
+  const txt = `${c.poster.leadPlain}${c.poster.leadQuote}，我把這現場 5 個關鍵全翻出來了（不劇透，自己進來翻）👉 https://kid790817-ai.github.io/case-demo/`;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => alert('已複製限動文案！'));
+  else alert(txt);
+}
+
+renderLobby();
+</script>
+</body>
+</html>
